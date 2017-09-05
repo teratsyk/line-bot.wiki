@@ -30,16 +30,15 @@
     * メトリクス: [SourceMonitor](http://srz-zumix.blogspot.jp/2013/07/jenkins-sourcemonitor-plugin.html) or [SonarQube](http://qiita.com/yo1000/items/0af36c8bc5e944c1e42a)  
     あたり？
   * docker
-    * 「タグ作成をトリガにjenkinsでイメージを自動作成」「作成したイメージをdocker registryにpush」というメモが
+    * 「タグ作成をトリガにjenkinsでイメージを自動作成」「作成したイメージをdocker registryにpush」
       * jenkinsのタスクで、Dockerfileからビルドして起動、ソースコードpullしてmavenでビルドして、その状態のイメージをpushという流れ？
-    * 「リリースはdocker registryから環境にイメージ配ってdocker run」というメモが
+    * 「リリースはdocker registryから環境にイメージ配ってdocker run」
       * dockerで本番？稼動するのでAWSならECS使うべき？
         * EC2にdockerでwordpress起動させてたらいつのまにか落ちてることがあったが、ECSはその辺をフォローしてくれる？
     * dockerコンテナは web+AP+db の組み合わせをcomposeで作る？
 
 ### ２．SpiringBootでrestAPI実装する際のツール構成要素は？
 * ビルドツール： Maven or Gradle。ほんの触りだけ見た感じだとGradleの方が取っ付きやすそうな気がしたけど、Mavenの方がシェアが多い？
-  * 計画資料にmaven3とメモが
 * Rest対応： @RestControllerを使って、@RequestMapping(value="/hey", method=RequestMethod.POST) とかやればルーティングされる。リクエスト値：@RequestParam もしくは Map型、リクエストヘッダ：@RequestHeader、リクエストボディ：@RequestBodyは引数で受け取る。
 * DBアクセス： InsertとSelectメインでJOINもなさそうなのでORMのJPA(実装はHibernate)でいいのでは？Doma(select系はSQL必要)というのもある
   * ORMに慣れてない人ならMybatisあたりでSQLベースで取得する
