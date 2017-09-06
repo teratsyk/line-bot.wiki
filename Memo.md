@@ -1,4 +1,4 @@
-## 前提条件
+# 前提条件
 * LINEアプリ。機能的には参照系のみでバックエンドのシステムと連携する
   * LINEでログインしてからバックエンドにログインさせてアカウントをひもづける？
   * バックエンドはOAuthでrest？
@@ -8,20 +8,20 @@
   * 組込tomcatで起動可能
 * 環境はAWS
 
-## 検討事項
-### １．SpirinBootでrestAPI構築する際の環境構成要素は？
-* ミドル
+# 検討事項
+## １．SpirinBootでrestAPI構築する際の環境構成要素は？
+### ミドル
   * Apache＋TomcatにSpringBootで作成したwarを設置するのが一般的？
   * Nginx＋jar(組み込みTomcat)で動かすパターンではあまり本番運用されてなさそう？
     * **→javaだと業務系が多かったりするので本番運用情報とかはあまりネットに出て来ない。。。**
     * **→docker使うならdockerでの使いやすさで判断するのが良いのでは**
-* スケール
+### スケール
   * **→Webサーバ、APサーバともにスケールできるようにどちらもELB配下においておく**
     * **→AWSならWebサーバの代わりにLamda使うとかもアリ（従量課金に注意）**
       * さらにSpringBootをLambda上で動かせるらしい
         * [Spring BootをAWS Lambdaで動かす](http://dev.classmethod.jp/server-side/java/spring-boot-aws-lambda/)
   * DBはデータ要件見えてから考える
-* CI/CD
+### CI/CD
   * よく使われるもの
     * 解析: FindBugs and/or PMD
     * 規約チェック: Checkstyle
@@ -37,9 +37,9 @@
     * dockerコンテナは web+AP+db の組み合わせをcomposeで作る？
       * **→Docker Registryについては、AWSなら「[Amazon EC2 Container Registry (ECR)](http://docs.aws.amazon.com/ja_jp/AmazonECR/latest/userguide/what-is-ecr.html)」が便利**
       * **→コンテナ管理は[Amazon EC2 Container Service（ECS）](http://docs.aws.amazon.com/ja_jp/AmazonECS/latest/developerguide/Welcome.html)が便利**
-        * **この辺りはCDCチームにノウハウがあり高田さんが詳しい！**
+        * **この辺りは高田さんが詳しい！**
 
-### ２．SpiringBootでrestAPI実装する際のツール構成要素は？
+## ２．SpiringBootでrestAPI実装する際のツール構成要素は？
 * ビルドツール： Maven or Gradle。ほんの触りだけ見た感じだとGradleの方が取っ付きやすそうな気がしたけど、Mavenの方がシェアが多い？
   * **→Gradleだとビルド以外のこともスクリプトでできるので便利**
     * 現場的にはMavenの方が慣れてそうなのでMavenになりそう
