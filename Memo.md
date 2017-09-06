@@ -13,16 +13,12 @@
 * ミドル
   * Apache＋TomcatにSpringBootで作成したwarを設置するのが一般的？
   * Nginx＋jar(組み込みTomcat)で動かすパターンではあまり本番運用されてなさそう？
-    * tomcatの設定をアプリ内のファイルに記述できるので環境ごとのファイルを用意しておけば環境依存問題が減りそうな気がする
-    * APIのバージョン管理も楽になりそうな？
-    * 逆に本番情報がGitLab上で見えてしまうのが問題かも
-      * その辺りのポリシー次第？
-  * OpenJDKとOracleJDK
-    * Oracleの方が良いというかOpenJDKは訳わからない嵌り方するという噂がある、というか前のチームメンバーが力説していた
+    * *→docker使うならdockerで使いやすい形が良いのでは*
 * スケール
-  * APはセッション使わないのでELB配下にインスタンス並べるだけでスケールするはず
+  * *→Webサーバ、APサーバともにスケールできるようにどちらもELB配下においておく*
+    * *→AWSならWebサーバの代わりにLamda使うとかもアリ（従量課金に注意）*
+      * さらにSpringBootをLambda上で動かせるらしい：[Spring BootをAWS Lambdaで動かす](http://dev.classmethod.jp/server-side/java/spring-boot-aws-lambda/)
   * DBはデータ要件見えてから考える
-  * 他に気にするところは？
 * CI/CD
   * よく使われるもの
     * 解析: FindBugs and/or PMD
@@ -31,16 +27,19 @@
     あたり？
   * docker
     * 「タグ作成をトリガにjenkinsでイメージを自動作成」「作成したイメージをdocker registryにpush」
-      * jenkinsのタスクで、Dockerfileからビルドして起動、ソースコードpullしてmavenでビルドして、その状態のイメージをpushという流れ？
     * 「リリースはdocker registryから環境にイメージ配ってdocker run」
-      * dockerで本番？稼動するのでAWSならECS使うべき？
-        * EC2にdockerでwordpress起動させてたらいつのまにか落ちてることがあったが、ECSはその辺をフォローしてくれる？
     * dockerコンテナは web+AP+db の組み合わせをcomposeで作る？
+      * *→Docker Registryについては、AWSの「[Amazon EC2 Container Registry (ECR)](http://docs.aws.amazon.com/ja_jp/AmazonECR/latest/userguide/what-is-ecr.html)」があるのでそれを使ってはどうか*
+      * *→コンテナ管理は[Amazon EC2 Container Service（ECS）](http://docs.aws.amazon.com/ja_jp/AmazonECS/latest/developerguide/Welcome.html)使うと楽*
 
 ### ２．SpiringBootでrestAPI実装する際のツール構成要素は？
 * ビルドツール： Maven or Gradle。ほんの触りだけ見た感じだとGradleの方が取っ付きやすそうな気がしたけど、Mavenの方がシェアが多い？
+  * *→Gradleだとビルド以外のこともスクリプトでできるので便利*
+    * 現場的にはMavenに慣れてそうなのでMavenになりそう
 * Rest対応： @RestControllerを使って、@RequestMapping(value="/hey", method=RequestMethod.POST) とかやればルーティングされる。リクエスト値：@RequestParam もしくは Map型、リクエストヘッダ：@RequestHeader、リクエストボディ：@RequestBodyは引数で受け取る。
-* DBアクセス： InsertとSelectメインでJOINもなさそうなのでORMのJPA(実装はHibernate)でいいのでは？Doma(select系はSQL必要)というのもある
+* DBアクセス： InsertとSelectメインでJOINもなさそうなのでORMのJPA(実装はHibernate)でいいのでは？
+  * *→IPAで良さそう*
+    * Doma(2way-sql)というのもある
   * ORMに慣れてない人ならMybatisあたりでSQLベースで取得する
 * バリデーション： Bean Validation(実装はHibernate Validator)、Spring Validation。[使い分けの例](http://terasolunaorg.github.io/guideline/5.3.0.RELEASE/ja/ArchitectureInDetail/WebApplicationDetail/Validation.html)
 * ログ： SLF4J（実装はLogback）
